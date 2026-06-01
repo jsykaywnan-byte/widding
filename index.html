@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Wedding of Marly & Jone</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Montserrat:wght@200;300;400&family=Playfair+Display:ital,wght@0,400;1,300&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. الألوان والتنسيق العام --- */
+        :root {
+            --bg-color: #f7f4ef;       
+            --primary: #a37056;        
+            --dark: #2c2523;           
+            --accent: #dcae96;         
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            color: var(--dark);
+            padding: 20px 0;
+        }
+
+        /* --- 2. تصميم الظرف الـ 3D --- */
+        .envelope-wrapper {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .envelope-container {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            background-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border-radius: 0 0 8px 8px;
+            cursor: pointer;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 130px solid var(--primary);
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 3;
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, var(--accent), #e8c6b3);
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 110px solid rgba(255,255,255,0.1);
+            z-index: 2;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 100px; left: 50%;
+            transform: translateX(-50%);
+            width: 55px; height: 55px;
+            background: var(--dark);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--bg-color);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem; font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 4;
+            transition: opacity 0.3s ease;
+            border: 1px solid var(--accent);
+        }
+
+        .envelope-container.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+        .envelope-container.open .wax-seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- 3. اللعبة التفاعلية --- */
+        .game-wrapper {
+            display: none;
+            text-align: center;
+            background: var(--card-bg);
+            padding: 40px 25px;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(163, 112, 86, 0.08);
+            max-width: 420px;
+            width: 90%;
+            z-index: 99;
+            border: 1px solid #f1eae4;
+        }
+
+        .game-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        .game-track {
+            position: relative;
+            width: 100%;
+            height: 60px;
+            background: var(--bg-color);
+            border-radius: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--accent);
+        }
+
+        .character {
+            font-size: 2rem;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: left 0.3s ease;
+        }
+
+        #groom-emoji { left: 15px; }
+        #bride-emoji { right: 15px; }
+
+        .btn-modern {
+            background: var(--dark);
+            color: #fff;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modern:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* --- 4. حاوية الدعوة الرئيسية --- */
+        .invitation-container {
+            display: none;
+            background: var(--card-bg);
+            padding: 40px 20px;
+            border-radius: 16px;
+            box-shadow: 0 30px 70px rgba(163, 112, 86, 0.1);
+            text-align: center;
+            max-width: 460px;
+            width: 95%;
+            border: 1px solid #f1eae4;
+            animation: fadeIn 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 👑 الهيرو كارد بالخلفية السينمائية المدمجة (تأثير انستجرام) */
+        .hero-card {
+            position: relative;
+            width: 100%;
+            padding: 45px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            background-size: cover;
+            background-position: center;
+            /* استخدمنا نفس صورة القاعة كخلفية جمالية علوية */
+            background-image: url('hall.jpg'); 
+        }
+
+        /* طبقة تظليل ملوّنة ومموهة تجعل النصوص واضحة جداً وقابلة للقراءة */
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(3px);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .save-the-date {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .sub-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            color: var(--dark);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .names-section h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.8rem;
+            font-weight: 300;
+            color: var(--dark);
+            letter-spacing: 2px;
+            margin: 10px 0;
+        }
+
+        .names-section span {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 2rem;
+            color: var(--primary);
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin: 40px 0 20px 0;
+        }
+
+        /* --- 5. ألبوم صور "قصتنا" السينمائي المتطور (Slider) --- */
+        .story-slider-container {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+            background: #fdfcfb;
+            border: 1px solid #f1eae4;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            width: 400%; 
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            width: 25%;
+            height: 100%;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--dark);
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+        }
+        .slider-btn:hover { background: #fff; }
+        .btn-prev { left: 12px; }
+        .btn-next { right: 12px; }
+
+        /* --- 6. تفاصيل القاعة والرسائل --- */
+        .venue-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .venue-img-wrapper {
+            width: 100%;
+            height: 240px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+        }
+
+        .venue-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .guest-message {
+            font-size: 0.85rem;
+            line-height: 1.8;
+            color: #555;
+            font-style: italic;
+            padding: 0 15px;
+            margin-bottom: 20px;
+        }
+
+        /* --- 7. الدريس كود --- */
+        .dress-code-text {
+            font-size: 0.8rem;
+            color: #777;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .color-palette {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .color-circle {
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .color-circle:hover { transform: scale(1.15); }
+        .color-circle.active { border-color: var(--dark); }
+
+        #feedback-message {
+            font-size: 0.75rem;
+            font-style: italic;
+            color: var(--primary);
+            min-height: 18px;
+            margin-top: -20px;
+            margin-bottom: 25px;
+        }
+
+        .date-box {
+            margin: 30px 0;
+            padding: 15px 0;
+            border-top: 1px solid #f1eae4;
+            border-bottom: 1px solid #f1eae4;
+        }
+
+        .wedding-day {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            color: var(--dark);
+        }
+
+        .wedding-date {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        /* --- 8. العداد التنازلي --- */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .countdown-item {
+            background: var(--bg-color);
+            border: 1px solid #eaddd3;
+            padding: 8px;
+            min-width: 65px;
+            border-radius: 4px;
+        }
+
+        .countdown-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: var(--dark);
+            display: block;
+            font-weight: 600;
+        }
+
+        .countdown-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelopeSection">
+        <div class="envelope-container" onclick="openEnvelope()">
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">M & J</div>
+            <div class="envelope-pocket"></div>
+        </div>
+    </div>
+
+    <div class="game-wrapper" id="gameSection">
+        <p class="game-title">Help the Groom reach his Bride</p>
+        <div class="game-track">
+            <div class="character" id="groom-emoji">🤵‍♂️</div>
+            <div class="character" id="bride-emoji">👰‍♀️</div>
+        </div>
+        <button class="btn-modern" onclick="moveGroom()">Walk Closer</button>
+    </div>
+
+    <div class="invitation-container" id="inviteSection">
+        
+        <div class="hero-card">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <span class="save-the-date">Save the Date</span>
+                <span class="sub-heading">Are Getting Married</span>
+                
+                <div class="names-section">
+                    <h1>Marly <span>&</span> Jone</h1>
+                </div>
+            </div>
+        </div>
+
+        <p class="section-title">Our Story</p>
+        <div class="story-slider-container">
+            <button class="slider-btn btn-prev" onclick="moveSlide(-1)">❮</button>
+            <button class="slider-btn btn-next" onclick="moveSlide(1)">❯</button>
+            
+            <div class="slider-wrapper" id="sliderWrapper">
+                <div class="slide">
+                    <img class="gallery-img" src="story1.jpg" alt="Story 1">
+                </div>
+                <div class="slide">
+                    <img class="gallery-img" src="story2.jpg" alt="Story 2">
+                </div>
+                <div class="slide">
+                    <img class="gallery-img" src="story3.jpg" alt="Story 3">
+                </div>
+                <div class="slide">
+                    <img class="gallery-img" src="story4.jpg" alt="Story 4">
+                </div>
+            </div>
+        </div>
+
+        <div class="date-box">
+            <p class="wedding-day">Thursday Evening</p>
+            <p class="wedding-date">OCTOBER 22, 2026</p>
+        </div>
+
+        <p class="section-title">رسالتنا للحضور</p>
+        <p class="guest-message">
+       النهارده مش مجرد يوم فرح، ده يوم هيفضل محفور في قلبنا طول العمر. ومن أجمل الحاجات اللي خلت اليوم ده مميز فعلًا هو وجودكم معانا. كل ضحكة، وكل كلمة حلوة، وكل لحظة شاركتونا فيها هتفضل ذكرى جميلة نفتكرها دايمًا. شكرًا إنكم جيتوا وشاركتونا فرحتنا، ونوّرتوا يومنا بحضوركم. نتمنى تكونوا مبسوطين وسطنا، وتفضل المحبة والفرحة دايمًا تجمعنا في أحلى المناسبات. ❤️
+
+        </p>
+
+        <p class="section-title">The Wedding Venue</p>
+        <div class="venue-container">
+            <div class="venue-img-wrapper">
+                <img class="venue-img" src="hall.jpg" alt="Wedding Venue Hall">
+            </div>
+            <button class="btn-modern" onclick="openMaps()">View Location (📍 Map)</button>
+        </div>
+
+        <p class="section-title">Dress Code</p>
+        <p class="dress-code-text">We would love you to inspire your outfit from our palette:</p>
+        <div class="color-palette">
+            <div class="color-circle" style="background-color: #4a5d4e;" onclick="selectColor(this, 'Sage Green')"></div>
+            <div class="color-circle" style="background-color: #dcae96;" onclick="selectColor(this, 'Rose Gold')"></div>
+            <div class="color-circle" style="background-color: #ebd9c8;" onclick="selectColor(this, 'Soft Beige')"></div>
+            <div class="color-circle" style="background-color: #4a3e3d;" onclick="selectColor(this, 'Matte Rose')"></div>
+        </div>
+        <p id="feedback-message"></p>
+
+        <p class="sub-heading" style="font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 10px;">The Countdown Begins</p>
+        
+        <div class="countdown-container">
+            <div class="countdown-item">
+                <span class="countdown-number" id="days">10</span>
+                <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-number" id="hours">00</span>
+                <span class="countdown-label">Hrs</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-number" id="minutes">00</span>
+                <span class="countdown-label">Min</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-number" id="seconds">00</span>
+                <span class="countdown-label">Sec</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openEnvelope() {
+            const container = document.querySelector('.envelope-container');
+            container.classList.add('open');
+            
+            setTimeout(() => {
+                document.getElementById('envelopeSection').style.opacity = '0';
+                document.getElementById('envelopeSection').style.visibility = 'hidden';
+                document.getElementById('gameSection').style.display = 'block';
+            }, 1000); 
+        }
+
+        let groomPosition = 15; 
+        function moveGroom() {
+            const groom = document.getElementById('groom-emoji');
+            const trackWidth = document.querySelector('.game-track').clientWidth;
+            const maxPosition = trackWidth - 70; 
+            
+            groomPosition += 50; 
+            groom.style.left = groomPosition + 'px';
+
+            if (groomPosition >= maxPosition) {
+                groom.innerHTML = "👩‍❤️‍👨"; 
+                document.getElementById('bride-emoji').style.display = 'none';
+                
+                setTimeout(() => {
+                    document.getElementById('gameSection').style.display = 'none';
+                    document.getElementById('inviteSection').style.display = 'block';
+                    startTenDaysCountdown();
+                }, 600);
+            }
+        }
+
+        let currentSlide = 0;
+        function moveSlide(direction) {
+            const wrapper = document.getElementById('sliderWrapper');
+            currentSlide = (currentSlide + direction + 4) % 4;
+            wrapper.style.transform = `translateX(-${currentSlide * 25}%)`;
+        }
+
+        function selectColor(element, colorName) {
+            document.querySelectorAll('.color-circle').forEach(circle => {
+                circle.classList.remove('active');
+            });
+            element.classList.add('active');
+            document.getElementById('feedback-message').innerText = `Can't wait to see you in ${colorName}! ✨`;
+        }
+
+        function openMaps() {
+            window.open("https://maps.google.com", "_blank");
+        }
+
+        function startTenDaysCountdown() {
+            const targetDate = new Date().getTime() + (10 * 24 * 60 * 60 * 1000);
+
+            const timer = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById("days").innerHTML = days < 10 ? "0" + days : days;
+                document.getElementById("hours").innerHTML = hours < 10 ? "0" + hours : hours;
+                document.getElementById("minutes").innerHTML = minutes < 10 ? "0" + minutes : minutes;
+                document.getElementById("seconds").innerHTML = seconds < 10 ? "0" + seconds : seconds;
+
+                if (distance < 0) {
+                    clearInterval(timer);
+                    document.querySelector(".countdown-container").innerHTML = "<p style='font-family:Cormorant Garamond; font-size:1.2rem; letter-spacing:2px;'>JUST MARRIED 🎉</p>";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
+
